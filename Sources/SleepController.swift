@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import IOKit.ps
 import IOKit.pwr_mgt
 
@@ -17,6 +17,17 @@ final class SleepController: ObservableObject {
     @Published private(set) var batteryPercent: Int?
     @Published var lastError: String?
 
+    /// Turn the keyboard backlight off while KeepAwake is on (remembered between launches).
+    @Published var dimKeyboard: Bool = UserDefaults.standard.object(forKey: "dimKeyboard") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(dimKeyboard, forKey: "dimKeyboard")
+            applyKeyboard()
+        }
+    }
+
+    /// nil on Macs without a controllable keyboard backlight (e.g. desktops).
+    let backlight = KeyboardBacklight()
+
     /// Turn KeepAwake off automatically when on battery at or below this level.
     let lowBatteryCutoff = 10
 
@@ -29,6 +40,7 @@ final class SleepController: ObservableObject {
 
     init() {
         refresh()
+        applyKeyboard()
         timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
@@ -44,10 +56,17 @@ final class SleepController: ObservableObject {
             on ? holdIdleAssertion() : releaseIdleAssertion()
         }
         refresh()
+        applyKeyboard()
+    }
+
+    private func applyKeyboard() {
+        guard let backlight else { return }
+        if isOn && dimKeyboard { backlight.turnOff() } else { backlight.restore() }
     }
 
     /// Called on quit: never leave the Mac unable to sleep.
     func restoreNormalSleep() {
+        backlight?.restore()
         guard isOn else { return }
         _ = runPmset(false)
         releaseIdleAssertion()
@@ -153,6 +172,44 @@ final class SleepController: ObservableObject {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         return (p.terminationStatus, String(data: data, encoding: .utf8))
+    }
+}
+
+// MARK: - Problem reports
+
+extension SleepController {
+    static let repoURL = "https://github.com/danielkrinets/KeepAwake"
+
+    /// Opens a pre-filled GitHub issue with everything needed to understand the problem.
+    func reportProblem() {
+        let info = ProcessInfo.processInfo
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        var arch = "unknown"
+        #if arch(arm64)
+        arch = "Apple Silicon"
+        #elseif arch(x86_64)
+        arch = "Intel"
+        #endif
+        let title = lastError.map { "Problem: \($0.prefix(60))" } ?? "Problem: "
+        let body = """
+        **What happened?**
+
+
+        **What did you expect?**
+
+
+        ---
+        KeepAwake \(version) · macOS \(info.operatingSystemVersionString) · \(arch)
+        KeepAwake on: \(isOn) · keyboard backlight control: \(backlight != nil) · dim keyboard: \(dimKeyboard)
+        On battery: \(onBattery) · battery: \(batteryPercent.map { "\($0)%" } ?? "none")
+        Sudo rule installed: \(FileManager.default.fileExists(atPath: "/etc/sudoers.d/keepawake"))
+        Last error: \(lastError ?? "none")
+        """
+        var c = URLComponents(string: Self.repoURL + "/issues/new")!
+        c.queryItems = [URLQueryItem(name: "title", value: title),
+                        URLQueryItem(name: "body", value: body),
+                        URLQueryItem(name: "labels", value: "bug")]
+        if let url = c.url { NSWorkspace.shared.open(url) }
     }
 }
 

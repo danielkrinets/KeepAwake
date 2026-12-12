@@ -81,9 +81,23 @@ struct ContentView: View {
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                Button(L("Сообщить о проблеме", "Report this problem"), action: c.reportProblem)
+                    .buttonStyle(.link)
+                    .font(.caption)
             }
 
             Divider()
+
+            if c.backlight != nil {
+                Toggle(isOn: $c.dimKeyboard) {
+                    Label(L("Гасить подсветку клавиатуры", "Turn off keyboard light"),
+                          systemImage: "light.max")
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .font(.caption)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
             HStack {
                 Toggle(L("При входе", "Open at login"), isOn: $launchAtLogin)
@@ -98,6 +112,11 @@ struct ContentView: View {
                         }
                     }
                 Spacer()
+                Button(action: c.reportProblem) {
+                    Image(systemName: "exclamationmark.bubble")
+                }
+                .buttonStyle(.borderless)
+                .help(L("Сообщить о проблеме на GitHub", "Report a problem on GitHub"))
                 Button(L("Выйти", "Quit")) {
                     c.restoreNormalSleep()
                     NSApp.terminate(nil)
