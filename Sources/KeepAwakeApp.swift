@@ -67,6 +67,13 @@ struct ContentView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
+            Toggle(isOn: $c.keepDisplayOn) {
+                Label(L("Не гасить экран", "Keep display on"), systemImage: "sun.max")
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .font(.callout)
+
             if c.isOn && c.onBattery {
                 Label(L("От батареи — выключится на \(c.lowBatteryCutoff)%",
                         "On battery — turns off at \(c.lowBatteryCutoff)%"),

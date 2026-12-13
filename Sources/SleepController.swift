@@ -17,6 +17,15 @@ final class SleepController: ObservableObject {
     @Published private(set) var batteryPercent: Int?
     @Published var lastError: String?
 
+    /// Also keep the display from dimming while KeepAwake is on (lid open).
+    @Published var keepDisplayOn = UserDefaults.standard.bool(forKey: "keepDisplayOn") {
+        didSet {
+            UserDefaults.standard.set(keepDisplayOn, forKey: "keepDisplayOn")
+            syncDisplayAssertion()
+        }
+    }
+    private var displayAssertion: IOPMAssertionID = 0
+
     /// Turn KeepAwake off automatically when on battery at or below this level.
     let lowBatteryCutoff = 10
 
@@ -48,6 +57,7 @@ final class SleepController: ObservableObject {
 
     /// Called on quit: never leave the Mac unable to sleep.
     func restoreNormalSleep() {
+        releaseDisplayAssertion()
         guard isOn else { return }
         _ = runPmset(false)
         releaseIdleAssertion()
@@ -58,6 +68,7 @@ final class SleepController: ObservableObject {
     func refresh() {
         isOn = Self.readSleepDisabled()
         readBattery()
+        syncDisplayAssertion()
     }
 
     private func tick() {
@@ -137,6 +148,23 @@ final class SleepController: ObservableObject {
         guard idleAssertion != 0 else { return }
         IOPMAssertionRelease(idleAssertion)
         idleAssertion = 0
+    }
+
+    private func syncDisplayAssertion() {
+        if isOn && keepDisplayOn {
+            guard displayAssertion == 0 else { return }
+            IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleDisplaySleep as CFString,
+                                        IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                                        "KeepAwake (display)" as CFString, &displayAssertion)
+        } else {
+            releaseDisplayAssertion()
+        }
+    }
+
+    private func releaseDisplayAssertion() {
+        guard displayAssertion != 0 else { return }
+        IOPMAssertionRelease(displayAssertion)
+        displayAssertion = 0
     }
 
     // MARK: - Helpers
