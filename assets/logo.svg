@@ -1,106 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#2a2f6e"/>
-      <stop offset="0.55" stop-color="#151840"/>
-      <stop offset="1" stop-color="#080a1f"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B6CFF"/>
+      <stop offset="0.5" stop-color="#3A2FB8"/>
+      <stop offset="1" stop-color="#1B1460"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.45" cy="0.55" r="0.45">
-      <stop offset="0" stop-color="#7d8cff" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#ffd86b" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="moon" cx="0.32" cy="0.38" r="0.75">
-      <stop offset="0" stop-color="#fffbe8"/>
-      <stop offset="0.35" stop-color="#ffe7a0"/>
-      <stop offset="0.75" stop-color="#f0b93e"/>
-      <stop offset="1" stop-color="#b87a16"/>
-    </radialGradient>
-    <radialGradient id="crater" cx="0.4" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="#d9a131"/>
-      <stop offset="1" stop-color="#f6d27a"/>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0" stop-color="#FFFBEA"/>
+      <stop offset="0.6" stop-color="#FFE08A"/>
+      <stop offset="1" stop-color="#FFB547"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE9A8" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/>
     </radialGradient>
     <mask id="cres">
-      <rect width="1024" height="1024" fill="black"/>
-      <circle cx="455" cy="560" r="300" fill="white"/>
-      <circle cx="590" cy="425" r="255" fill="black"/>
+      <rect width="1024" height="1024" fill="#000"/>
+      <circle cx="480" cy="540" r="250" fill="#fff"/>
+      <circle cx="600" cy="440" r="215" fill="#000"/>
     </mask>
-    <radialGradient id="body" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#e6fffa"/>
-      <stop offset="0.35" stop-color="#8ff0dc"/>
-      <stop offset="0.8" stop-color="#2fb3a0"/>
-      <stop offset="1" stop-color="#1a7d70"/>
-    </radialGradient>
-    <radialGradient id="cap" cx="0.3" cy="0.3" r="0.9">
-      <stop offset="0" stop-color="#c7a6ff"/>
-      <stop offset="0.6" stop-color="#7b4fe0"/>
-      <stop offset="1" stop-color="#4a2a9e"/>
-    </radialGradient>
-    <radialGradient id="pom" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#cfd3ea"/>
-    </radialGradient>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="14"/>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.3"/>
     </filter>
-    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.45"/>
+    <filter id="mshadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b0640" flood-opacity="0.45"/>
     </filter>
-    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
   </defs>
-
-  <g clip-path="url(#sq)">
-    <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
-    <circle cx="470" cy="560" r="420" fill="url(#glow)"/>
-    <g fill="#fff">
-      <circle cx="770" cy="230" r="5" opacity="0.9"/>
-      <circle cx="840" cy="420" r="3.5" opacity="0.7"/>
-      <circle cx="230" cy="240" r="4" opacity="0.8"/>
-      <circle cx="320" cy="180" r="2.5" opacity="0.6"/>
-      <circle cx="860" cy="700" r="3" opacity="0.6"/>
-      <circle cx="190" cy="460" r="2.5" opacity="0.5"/>
-      <circle cx="660" cy="170" r="2.5" opacity="0.6"/>
-      <path d="M850 360 l6 18 l18 6 l-18 6 l-6 18 l-6 -18 l-18 -6 l18 -6z" opacity="0.95"/>
-      <path d="M260 340 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4z" opacity="0.8"/>
-    </g>
-
-    <!-- crescent moon -->
-    <g filter="url(#drop)">
-      <g mask="url(#cres)">
-        <circle cx="455" cy="560" r="300" fill="url(#moon)"/>
-        <ellipse cx="300" cy="610" rx="34" ry="30" fill="url(#crater)" opacity="0.8"/>
-        <ellipse cx="380" cy="760" rx="24" ry="20" fill="url(#crater)" opacity="0.7"/>
-        <ellipse cx="250" cy="500" rx="18" ry="16" fill="url(#crater)" opacity="0.6"/>
-        <ellipse cx="520" cy="815" rx="16" ry="13" fill="url(#crater)" opacity="0.6"/>
-      </g>
-    </g>
-
-    <!-- sleeping creature resting in the moon's curve -->
-    <g filter="url(#drop)">
-      <!-- tail/foot nub -->
-      <ellipse cx="690" cy="690" rx="44" ry="30" fill="url(#body)" transform="rotate(-35 690 690)"/>
-      <!-- body -->
-      <ellipse cx="560" cy="640" rx="150" ry="112" fill="url(#body)" transform="rotate(-28 560 640)"/>
-      <!-- arm hugging -->
-      <ellipse cx="520" cy="712" rx="40" ry="22" fill="#4cc7b3" transform="rotate(-25 520 712)"/>
-      <!-- face -->
-      <path d="M455 600 q22 20 44 0" stroke="#0f3d38" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <path d="M535 565 q22 20 44 0" stroke="#0f3d38" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <ellipse cx="455" cy="640" rx="20" ry="12" fill="#ff8fa3" opacity="0.55"/>
-      <ellipse cx="585" cy="605" rx="20" ry="12" fill="#ff8fa3" opacity="0.55"/>
-      <path d="M512 625 q10 9 20 0" stroke="#0f3d38" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <!-- highlight -->
-      <ellipse cx="475" cy="665" rx="40" ry="16" fill="#fff" opacity="0.35" transform="rotate(-28 475 665)"/>
-      <!-- night cap -->
-      <path d="M560 530 C 600 450, 690 420, 760 470 C 720 480, 680 520, 668 560 Z" fill="url(#cap)"/>
-      <path d="M548 540 C 590 500, 650 520, 676 566" stroke="#e9ddff" stroke-width="26" fill="none" stroke-linecap="round"/>
-      <circle cx="768" cy="478" r="26" fill="url(#pom)"/>
-    </g>
-
-    <!-- Zzz -->
-    <g fill="#ffffff" font-family="Inter, sans-serif" font-weight="800">
-      <text x="700" y="360" font-size="64" opacity="0.95">Z</text>
-      <text x="760" y="300" font-size="48" opacity="0.75">z</text>
-      <text x="805" y="255" font-size="36" opacity="0.55">z</text>
-    </g>
+  <g filter="url(#shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>
+  </g>
+  <circle cx="480" cy="540" r="340" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#moon)" mask="url(#cres)" filter="url(#mshadow)"/>
+  <g fill="#fff">
+    <path d="M700 250 l14 40 40 14 -40 14 -14 40 -14 -40 -40 -14 40 -14z" opacity="0.95"/>
+    <path d="M780 400 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z" opacity="0.8"/>
+    <circle cx="300" cy="260" r="7" opacity="0.7"/>
+    <circle cx="790" cy="640" r="6" opacity="0.6"/>
+    <circle cx="640" cy="760" r="5" opacity="0.5"/>
   </g>
 </svg>

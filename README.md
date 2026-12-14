@@ -16,7 +16,13 @@
   <a href="#удаление">Удаление</a>
 </p>
 
-<p align="center"><img src="assets/screenshot-on.png" width="720"></p>
+<p align="center">
+  <img src="assets/screenshot-light.png" width="300" alt="Светлая тема">
+  &nbsp;
+  <img src="assets/screenshot-dark.png" width="300" alt="Тёмная тема">
+</p>
+
+<p align="center"><a href="../../releases/latest"><b>⬇︎ Скачать .dmg</b></a></p>
 
 ## Возможности
 
@@ -28,6 +34,7 @@
 | ⌨️ **Подсветка клавиатуры** | Тумблер: включить/выключить подсветку одним кликом. |
 | 🔋 **Защита батареи** | Сам выключается на 10% от батареи. |
 | 🔐 **Узкие права** | sudoers разрешает только `pmset disablesleep 0/1`. |
+| 🍎 **Нативный вид** | Окно в стиле Пункта управления, светлая и тёмная тема. |
 | 🚀 **При входе** | Опционально запускается вместе с системой. |
 
 ## Зачем
@@ -67,4 +74,3 @@ sudo rm /etc/sudoers.d/keepawake
 rm -rf /Applications/KeepAwake.app
 ```
 
-<p align="center"><img src="assets/screenshot-off.png" width="720"></p>

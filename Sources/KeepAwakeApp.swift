@@ -33,55 +33,71 @@ struct ContentView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 64, height: 64)
-
-            Text("KeepAwake")
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
-
-            Button(action: c.toggle) {
-                HStack(spacing: 8) {
-                    Image(systemName: c.isOn ? "moon.zzz.fill" : "moon.zzz")
-                    Text(c.isOn ? L("Mac не уснёт", "Staying awake")
-                                : L("Не давать спать", "Keep awake"))
+        VStack(alignment: .leading, spacing: 12) {
+            // Header, like Control Center modules
+            HStack(spacing: 10) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("KeepAwake").font(.headline)
+                    Text(c.isOn ? L("Mac не уснёт, даже с закрытой крышкой", "Awake, even with the lid closed")
+                                : L("Mac засыпает как обычно", "Mac sleeps as usual"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(
-                    Capsule().fill(c.isOn
-                        ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.49, green: 0.31, blue: 0.88),
-                                                                 Color(red: 0.18, green: 0.70, blue: 0.63)],
-                                                        startPoint: .leading, endPoint: .trailing))
-                        : AnyShapeStyle(Color.secondary.opacity(0.18)))
-                )
-                .foregroundStyle(c.isOn ? Color.white : Color.primary)
-                .contentShape(Capsule())
+                Spacer(minLength: 0)
+            }
+
+            // Main switch: a large circular toggle, Control Center style
+            Button(action: c.toggle) {
+                HStack(spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(c.isOn ? Color.accentColor : Color.primary.opacity(0.1))
+                            .frame(width: 30, height: 30)
+                        Image(systemName: c.isOn ? "moon.zzz.fill" : "moon.zzz")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(c.isOn ? Color.white : Color.primary)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(L("Не давать спать", "Keep Awake")).font(.system(size: 13, weight: .semibold))
+                        Text(c.isOn ? L("Вкл.", "On") : L("Выкл.", "Off"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.primary.opacity(0.06)))
+                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)
             .animation(.easeInOut(duration: 0.2), value: c.isOn)
 
-            Text(c.isOn ? L("Даже с закрытой крышкой", "Even with the lid closed")
-                        : L("Mac засыпает как обычно", "Mac sleeps as usual"))
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-            Toggle(isOn: $c.keepDisplayOn) {
-                Label(L("Не гасить экран", "Keep display on"), systemImage: "sun.max")
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .font(.callout)
-
-            if kbd.isAvailable {
-                Toggle(isOn: Binding(get: { kbd.isOn }, set: { kbd.setOn($0) })) {
-                    Label(L("Подсветка клавиатуры", "Keyboard backlight"), systemImage: "light.max")
+            // Options, grouped like System Settings rows
+            VStack(spacing: 0) {
+                row(L("Не гасить экран", "Keep Display On"), "sun.max.fill", .orange,
+                    isOn: $c.keepDisplayOn)
+                if kbd.isAvailable {
+                    Divider().padding(.leading, 36)
+                    row(L("Подсветка клавиатуры", "Keyboard Backlight"), "light.max", .blue,
+                        isOn: Binding(get: { kbd.isOn }, set: { kbd.setOn($0) }))
                 }
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .font(.callout)
+                Divider().padding(.leading, 36)
+                row(L("Открывать при входе", "Open at Login"), "power", .gray, isOn: $launchAtLogin)
+            }
+            .padding(.horizontal, 10)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(0.06)))
+            .onChange(of: launchAtLogin) { on in
+                do {
+                    if on { try SMAppService.mainApp.register() }
+                    else { try SMAppService.mainApp.unregister() }
+                } catch {
+                    launchAtLogin = SMAppService.mainApp.status == .enabled
+                }
             }
 
             if c.isOn && c.onBattery {
@@ -96,35 +112,40 @@ struct ContentView: View {
                 Text(e)
                     .font(.caption)
                     .foregroundStyle(.red)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Divider()
 
             HStack {
-                Toggle(L("При входе", "Open at login"), isOn: $launchAtLogin)
-                    .toggleStyle(.checkbox)
-                    .font(.caption)
-                    .onChange(of: launchAtLogin) { on in
-                        do {
-                            if on { try SMAppService.mainApp.register() }
-                            else { try SMAppService.mainApp.unregister() }
-                        } catch {
-                            launchAtLogin = SMAppService.mainApp.status == .enabled
-                        }
-                    }
                 Spacer()
-                Button(L("Выйти", "Quit")) {
+                Button(L("Завершить KeepAwake", "Quit KeepAwake")) {
                     c.restoreNormalSleep()
                     NSApp.terminate(nil)
                 }
-                .buttonStyle(.borderless)
-                .font(.caption)
+                .keyboardShortcut("q")
+                .controlSize(.regular)
             }
         }
-        .padding(18)
-        .frame(width: 260)
+        .padding(14)
+        .frame(width: 300)
         .onAppear { c.refresh(); kbd.refresh() }
+    }
+
+    private func row(_ title: String, _ icon: String, _ tint: Color, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 24, height: 24)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(tint.gradient))
+            Text(title).font(.system(size: 13))
+            Spacer()
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+        }
+        .padding(.vertical, 7)
     }
 }
