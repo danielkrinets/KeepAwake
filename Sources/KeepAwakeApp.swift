@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct ContentView: View {
     @EnvironmentObject private var c: SleepController
+    @StateObject private var kbd = KeyboardBacklight()
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -74,6 +75,15 @@ struct ContentView: View {
             .controlSize(.small)
             .font(.callout)
 
+            if kbd.isAvailable {
+                Toggle(isOn: Binding(get: { kbd.isOn }, set: { kbd.setOn($0) })) {
+                    Label(L("Подсветка клавиатуры", "Keyboard backlight"), systemImage: "light.max")
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .font(.callout)
+            }
+
             if c.isOn && c.onBattery {
                 Label(L("От батареи — выключится на \(c.lowBatteryCutoff)%",
                         "On battery — turns off at \(c.lowBatteryCutoff)%"),
@@ -115,6 +125,6 @@ struct ContentView: View {
         }
         .padding(18)
         .frame(width: 260)
-        .onAppear { c.refresh() }
+        .onAppear { c.refresh(); kbd.refresh() }
     }
 }
