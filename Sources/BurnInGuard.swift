@@ -34,6 +34,7 @@ final class BurnInGuard: ObservableObject {
     }
     private var overlays: [CGDirectDisplayID: NSWindow] = [:]
     private var timer: Timer?
+    private var forced: Date?   // set by "Dim now"; lasts until the next input
 
     init(isActive: @escaping @MainActor () -> Bool) {
         self.isActive = isActive
@@ -48,12 +49,23 @@ final class BurnInGuard: ObservableObject {
 
     private func tick() {
         let idle = Self.secondsSinceInput()
+        if let since = forced {
+            // The click that asked for it is input too, so give the hand a moment to let go.
+            if Date().timeIntervalSince(since) < 2 || idle >= Date().timeIntervalSince(since) - 2 { dim(); return }
+            forced = nil
+        }
         if enabled, isActive(), idle >= idleLimit {
             // Don't darken a film or a call: those apps ask macOS to keep the display on.
             if isDimmed || !Self.otherAppKeepsDisplayOn() { dim() }
         } else {
             restore()
         }
+    }
+
+    /// Manual dimming, whether or not Keep Awake is on.
+    func dimNow() {
+        forced = Date()
+        dim()
     }
 
     /// Safe to call repeatedly: also picks up monitors plugged in while dimmed.

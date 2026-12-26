@@ -29,8 +29,9 @@ Closing the lid forces a Mac to sleep, and `caffeinate` can't stop that. KeepAwa
 |---|---|
 | **Keep Awake** | The Mac doesn't sleep, lid open or closed. |
 | **Keep Display On** | The screen doesn't switch off while you're away. |
-| **Burn-in Protection** | After 1, 2, 5 or 10 minutes without input, every display goes to minimum brightness. Touch the mouse or a key and it comes back. |
+| **Burn-in Protection** | After 1 to 60 minutes without input (you choose), every display goes to minimum brightness. Touch the mouse or a key and it comes back. **Dim now** does it at once. |
 | **Keyboard Backlight** | Turn the keyboard light on or off. |
+| **Schedule** | Turns Keep Awake on and off at set times, on the days you tick. It can't wake a sleeping Mac, and KeepAwake must be running. |
 | **Battery protection** | On battery, KeepAwake turns itself off at 10%. |
 | **Open at Login** | Starts together with your Mac. |
 

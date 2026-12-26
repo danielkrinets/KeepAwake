@@ -4,6 +4,10 @@ import ServiceManagement
 /// One controller for the whole app, so quitting/logging out can always restore normal sleep.
 @MainActor let sharedController = SleepController()
 @MainActor let sharedGuard = BurnInGuard(isActive: { sharedController.isOn })
+@MainActor let sharedScheduler = Scheduler(apply: { on in
+    sharedController.refresh()
+    if sharedController.isOn != on { sharedController.setOn(on) }
+})
 
 @main
 struct KeepAwakeApp: App {
@@ -24,7 +28,8 @@ struct KeepAwakeApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        _ = sharedGuard   // start watching for idle before the window is ever opened
+        _ = sharedGuard       // start watching for idle before the window is ever opened
+        _ = sharedScheduler
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -36,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct ContentView: View {
     @EnvironmentObject private var c: SleepController
     @ObservedObject private var burnIn = sharedGuard
+    @ObservedObject private var scheduler = sharedScheduler
     @StateObject private var kbd = KeyboardBacklight()
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -98,12 +104,26 @@ struct ContentView: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 4)
-                        Picker("", selection: $burnIn.delayMinutes) {
-                            ForEach([1, 2, 5, 10], id: \.self) { Text(L("\($0) мин", "\($0) min")).tag($0) }
-                        }
-                        .labelsHidden()
-                        .controlSize(.small)
-                        .fixedSize()
+                        TextField("", value: Binding(get: { burnIn.delayMinutes },
+                                                    set: { burnIn.delayMinutes = min(max($0, 1), 60) }),
+                                  format: .number)
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 40)
+                        Stepper("", value: $burnIn.delayMinutes, in: 1...60)
+                            .labelsHidden()
+                        Text(L("мин", "min")).font(.system(size: 11)).foregroundStyle(.secondary)
+                    }
+                    Slider(value: Binding(get: { Double(burnIn.delayMinutes) },
+                                          set: { burnIn.delayMinutes = Int($0.rounded()) }),
+                           in: 1...60)
+                        .controlSize(.mini)
+                        .padding(.leading, 34)
+                        .padding(.bottom, 4)
+                    HStack {
+                        Spacer()
+                        Button(L("Затемнить сейчас", "Dim now")) { burnIn.dimNow() }
+                            .controlSize(.small)
                     }
                     .padding(.leading, 34)
                     .padding(.bottom, 7)
@@ -112,6 +132,11 @@ struct ContentView: View {
                     Divider().padding(.leading, 36)
                     row(L("Подсветка клавиатуры", "Keyboard Backlight"), "light.max", .blue,
                         isOn: Binding(get: { kbd.isOn }, set: { kbd.setOn($0) }))
+                }
+                Divider().padding(.leading, 36)
+                row(L("Расписание", "Schedule"), "clock.fill", .green, isOn: $scheduler.plan.enabled)
+                if scheduler.plan.enabled {
+                    ScheduleSettings(plan: $scheduler.plan)
                 }
                 Divider().padding(.leading, 36)
                 row(L("Открывать при входе", "Open at Login"), "power", .gray, isOn: $launchAtLogin)
