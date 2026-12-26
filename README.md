@@ -1,72 +1,70 @@
-<p align="center"><img src="assets/logo-256.png" width="160" alt="KeepAwake"></p>
+<p align="center"><img src="assets/logo-256.png" width="150" alt="KeepAwake logo: an open eye with a crescent moon inside"></p>
 <h1 align="center">KeepAwake</h1>
-<p align="center"><b>Mac не засыпает даже с закрытой крышкой.</b><br>Один клик в строке меню.</p>
+<p align="center"><b>Keeps your Mac awake, even with the lid closed.</b><br>One click in the menu bar.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13+">
-  <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift">
-  <img src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2B%20Intel-6E56CF" alt="Universal">
-  <img src="https://img.shields.io/badge/size-tiny-2EB8A0" alt="tiny">
+  <a href="https://github.com/danielkrinets/KeepAwake/releases/latest"><img src="https://img.shields.io/github/v/release/danielkrinets/KeepAwake?color=3B3F9E" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13 or later">
+  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-555" alt="Apple Silicon and Intel">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
 </p>
+
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
+
+<p align="center"><a href="https://github.com/danielkrinets/KeepAwake/releases/latest/download/KeepAwake.dmg"><b>Download KeepAwake.dmg</b></a></p>
 
 <p align="center">
-  <a href="#как-пользоваться">Как пользоваться</a> ·
-  <a href="#безопасность">Безопасность</a> ·
-  <a href="#сборка">Сборка</a> ·
-  <a href="#удаление">Удаление</a>
+  <img src="assets/screenshot-en-light.png" width="300" alt="KeepAwake window, light theme">
+  &nbsp;&nbsp;
+  <img src="assets/screenshot-en-dark.png" width="300" alt="KeepAwake window, dark theme">
 </p>
 
-<p align="center">
-  <img src="assets/screenshot-light.png" width="300" alt="Светлая тема">
-  &nbsp;
-  <img src="assets/screenshot-dark.png" width="300" alt="Тёмная тема">
-</p>
+## Why
 
-<p align="center"><a href="../../releases/latest"><b>⬇︎ Скачать .dmg</b></a></p>
+Closing the lid forces a Mac to sleep, and `caffeinate` can't stop that. KeepAwake switches on the system setting `pmset disablesleep`, so builds, downloads, SSH sessions and AI agents keep running with the lid closed.
 
-## Возможности
+## Features
 
 | | |
 |---|---|
-| 🌙 **Один клик** | Включил — Mac не спит. Выключил — всё как обычно. |
-| 💻 **Закрытая крышка** | Claude Code, сборки, загрузки и SSH работают дальше. |
-| ☀️ **Не гасить экран** | Переключатель: дисплей не тухнет, пока KeepAwake включён. |
-| ⌨️ **Подсветка клавиатуры** | Тумблер: включить/выключить подсветку одним кликом. |
-| 🔋 **Защита батареи** | Сам выключается на 10% от батареи. |
-| 🔐 **Узкие права** | sudoers разрешает только `pmset disablesleep 0/1`. |
-| 🍎 **Нативный вид** | Окно в стиле Пункта управления, светлая и тёмная тема. |
-| 🚀 **При входе** | Опционально запускается вместе с системой. |
+| **Keep Awake** | The Mac doesn't sleep, lid open or closed. |
+| **Keep Display On** | The screen doesn't switch off while you're away. |
+| **Burn-in Protection** | After 1, 2, 5 or 10 minutes without input, every display goes to minimum brightness. Touch the mouse or a key and it comes back. |
+| **Keyboard Backlight** | Turn the keyboard light on or off. |
+| **Battery protection** | On battery, KeepAwake turns itself off at 10%. |
+| **Open at Login** | Starts together with your Mac. |
 
-## Зачем
+## Install
 
-Закрытая крышка усыпляет Mac принудительно: `caffeinate` и большинство «анти-сон» приложений тут не помогают.
-KeepAwake включает системный переключатель `pmset disablesleep`, поэтому Claude Code, сборки, загрузки и SSH-сессии продолжают работать с закрытой крышкой.
+1. Download [KeepAwake.dmg](https://github.com/danielkrinets/KeepAwake/releases/latest/download/KeepAwake.dmg), open it and drag KeepAwake to Applications.
+2. Open KeepAwake. The app isn't notarized by Apple, so macOS blocks the first launch. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
+3. Click the moon in the menu bar and choose **Keep Awake**. macOS asks for your password once.
 
-## Как пользоваться
+## How burn-in protection works
 
-1. Нажми на луну в строке меню.
-2. Нажми **«Не давать спать»**. В первый раз macOS один раз спросит пароль.
-3. Закрой крышку. Чтобы вернуть обычный режим, нажми кнопку ещё раз или выйди из приложения.
+- **Built-in screen and Apple displays:** the real backlight goes to its lowest visible step, then returns to exactly where it was.
+- **Other monitors:** most don't let macOS change their brightness, so KeepAwake darkens the picture by 92% instead. The monitor's own backlight setting doesn't change.
+- It works while Keep Awake is on, and pauses when another app asks macOS to keep the display on, as video players and calls usually do.
 
-## Безопасность
+## Security
 
-- **Один пароль, один раз.** KeepAwake ставит узкое правило в `/etc/sudoers.d/keepawake`. Оно разрешает только две команды: `pmset -a disablesleep 1` и `pmset -a disablesleep 0`. Правило проверяется через `visudo` перед установкой.
-- **Защита батареи.** От батареи на 10% KeepAwake выключается сам.
-- **Выход = обычный сон.** Выход из приложения, перезагрузка и выход из системы возвращают обычный режим.
-- Не клади работающий Mac с закрытой крышкой в рюкзак: он продолжает греться.
+- The password installs one narrow rule, `/etc/sudoers.d/keepawake`. It allows exactly two commands: `pmset -a disablesleep 1` and `pmset -a disablesleep 0`.
+- KeepAwake collects nothing. **Report a Bug** opens a pre-filled GitHub issue in your browser, and you decide whether to submit it.
+- Quitting the app returns normal sleep.
+- Don't put a running Mac in a bag with the lid closed: it keeps producing heat.
 
-## Сборка
+## Build from source
 
-Нужны только Command Line Tools (`xcode-select --install`), Xcode не требуется.
+You need the Command Line Tools (`xcode-select --install`), not Xcode.
 
 ```bash
-./build.sh      # → build/KeepAwake.app, .zip, .dmg (universal)
-./setup.sh      # собрать, поставить в /Applications и создать приватный GitHub-репозиторий
+./build.sh      # build/KeepAwake.app, .dmg and .zip
+./install.sh    # build and install to /Applications
 ```
 
-GitHub Actions собирает приложение на каждый push. Тег `v*` выпускает релиз с `.dmg` и `.zip`.
+## Uninstall
 
-## Удаление
+Quit KeepAwake, then run:
 
 ```bash
 sudo pmset -a disablesleep 0
@@ -74,3 +72,12 @@ sudo rm /etc/sudoers.d/keepawake
 rm -rf /Applications/KeepAwake.app
 ```
 
+## Known limits
+
+Keyboard backlight and built-in brightness use private macOS frameworks, because Apple has no public ones. A future macOS update may break them. Everything else will keep working.
+
+## Author
+
+Made by [Daniel Krinets](https://github.com/danielkrinets). Found a bug? [Open an issue](https://github.com/danielkrinets/KeepAwake/issues/new/choose).
+
+[MIT License](LICENSE)

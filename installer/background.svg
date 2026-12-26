@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#F3F3F8"/>
+  <text x="300" y="62" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="22" font-weight="600" fill="#1C1B45">Drag KeepAwake to Applications</text>
+  <text x="300" y="90" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="15" fill="#5C5B7A">Перетащите KeepAwake в «Программы»</text>
+  <path d="M262 215 H332 M312 193 L336 215 L312 237" fill="none" stroke="#6C6FC9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="300" y="368" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="12" fill="#5C5B7A">Made by Daniel Krinets</text>
+</svg>

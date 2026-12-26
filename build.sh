@@ -22,7 +22,9 @@ codesign --force --deep --sign - "$APP"
 
 echo "→ Packaging…"
 ditto -c -k --keepParent "$APP" build/KeepAwake.zip
-hdiutil create -quiet -volname KeepAwake -srcfolder "$APP" -ov -format UDZO build/KeepAwake.dmg
+python3 -m venv build/venv
+build/venv/bin/pip install --quiet --disable-pip-version-check "dmgbuild==1.6.5"
+build/venv/bin/dmgbuild -s installer/dmg_settings.py -D app="$APP" -D here="$PWD/installer" KeepAwake build/KeepAwake.dmg >/dev/null
 
 lipo -info "$APP/Contents/MacOS/KeepAwake"
 echo "✓ Done: $APP  (also build/KeepAwake.zip and build/KeepAwake.dmg)"
